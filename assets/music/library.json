@@ -1,44 +1,6 @@
 {
- "why": "Licence-checked reel beds. Only licence \"ok-all\" (free on YouTube + Instagram + TikTok, business use, no subscription) is ever auto-picked. Rules: skill/MUSIC.md. Picker: engine/music.py.",
+ "why": "Gabriela's 2 approved tracks only (2026-12-07). Digital Clouds = tools, launches, news, how-tos; Dreaming Big = stories, wins, thank-yous. Each starts at HER approved point (her_in), never fitted elsewhere.",
  "tracks": [
-  {
-   "title": "Deep Techno Ambience",
-   "artist": "Alejandro Magaña (A. M.)",
-   "mixkit_id": 134,
-   "file": "mixkit-134-deep-techno-ambience/deep-techno-ambience.mp3",
-   "md5": "40f3fb84552c1b53a10dc0d1c2b2282b",
-   "licence": "ok-all",
-   "licence_note": "Mixkit Stock Music Free License (free, no attribution, YouTube + social OK) · mixkit-134-deep-techno-ambience/LICENSE.txt",
-   "source": "https://assets.mixkit.co/music/134/134.mp3",
-   "energy": 0.65,
-   "kinds": [
-    "drama",
-    "news"
-   ],
-   "mood": "dark tense techno pulse",
-   "why": "closest free match to the YouTube short _06v0i3uNbU (123 bpm, dark, low)",
-   "bpm": 123.0,
-   "len_s": 122.54
-  },
-  {
-   "title": "Brainiac",
-   "artist": "Alejandro Magaña (A. M.)",
-   "mixkit_id": 167,
-   "file": "mixkit-167-brainiac/brainiac.mp3",
-   "md5": "56ef8b1498cffa8d1892823ed4af92a1",
-   "licence": "ok-all",
-   "licence_note": "Mixkit Stock Music Free License (free, no attribution, YouTube + social OK) · mixkit-167-brainiac/LICENSE.txt",
-   "source": "https://assets.mixkit.co/music/167/167.mp3",
-   "energy": 0.7,
-   "kinds": [
-    "tutorial",
-    "launch"
-   ],
-   "mood": "bright playful electronica",
-   "why": "tech explainer, bright and playful",
-   "bpm": 117.5,
-   "len_s": 106.371
-  },
   {
    "title": "Digital Clouds",
    "artist": "Alejandro Magaña (A. M.)",
@@ -51,12 +13,16 @@
    "energy": 0.85,
    "kinds": [
     "launch",
-    "news"
+    "news",
+    "tutorial",
+    "drama"
    ],
    "mood": "bright, driving electronic chill",
    "why": "her approved intro song; tool launches",
    "bpm": 129.2,
-   "len_s": 101.016
+   "len_s": 101.016,
+   "her_in": 10.633,
+   "use_for": "tools, launches, news, how-tos (the default)"
   },
   {
    "title": "Dreaming Big",
@@ -69,110 +35,15 @@
    "source": "https://assets.mixkit.co/music/31/31.mp3",
    "energy": 0.6,
    "kinds": [
-    "happy"
+    "happy",
+    "story"
    ],
    "mood": "uplifting, happy",
    "why": "her approved testimonial song",
    "bpm": 136.0,
-   "len_s": 110.384
-  },
-  {
-   "title": "Motivating Mornings",
-   "artist": "Ahjay Stelino",
-   "mixkit_id": 33,
-   "file": "mixkit-33-motivating-mornings/motivating-mornings.mp3",
-   "md5": "528205c20a70ee46cf0c083473cefafa",
-   "licence": "ok-all",
-   "licence_note": "Mixkit Stock Music Free License (free, no attribution, YouTube + social OK) · mixkit-33-motivating-mornings/LICENSE.txt",
-   "source": "https://assets.mixkit.co/music/33/33.mp3",
-   "energy": 0.6,
-   "kinds": [
-    "launch",
-    "tutorial",
-    "happy"
-   ],
-   "mood": "warm upbeat corporate pop",
-   "why": "upbeat, light, bouncy bed",
-   "bpm": 123.0,
-   "len_s": 96.198
-  },
-  {
-   "title": "Pop 08",
-   "artist": "Grigoriy Nuzhny",
-   "mixkit_id": 701,
-   "file": "mixkit-701-pop-08/pop-08.mp3",
-   "md5": "f7929022b20b34adf4629dfd962bdaca",
-   "licence": "ok-all",
-   "licence_note": "Mixkit Stock Music Free License (free, no attribution, YouTube + social OK) · mixkit-701-pop-08/LICENSE.txt",
-   "source": "https://assets.mixkit.co/music/701/701.mp3",
-   "energy": 0.45,
-   "kinds": [
-    "tutorial",
-    "happy",
-    "launch"
-   ],
-   "mood": "light chill pop",
-   "why": "calm tutorials (same tempo and brightness as Cooper Simson's beds)",
-   "bpm": 117.5,
-   "len_s": 144.0
-  },
-  {
-   "title": "House 02",
-   "artist": "Lily J",
-   "mixkit_id": 744,
-   "file": "mixkit-744-house-02/house-02.mp3",
-   "md5": "be7c791360133b6345b080a7d3e0905a",
-   "licence": "ok-all",
-   "licence_note": "Mixkit Stock Music Free License (free, no attribution, YouTube + social OK) · mixkit-744-house-02/LICENSE.txt",
-   "source": "https://assets.mixkit.co/music/744/744.mp3",
-   "energy": 0.75,
-   "kinds": [
-    "news",
-    "drama",
-    "launch"
-   ],
-   "mood": "driving house, urgent",
-   "why": "news / \"this just dropped\" pace (123 bpm)",
-   "bpm": 123.0,
-   "len_s": 113.189
-  },
-  {
-   "title": "Rebecca on the Shore",
-   "artist": "Eugenio Mininni",
-   "mixkit_id": 545,
-   "file": "mixkit-545-rebecca-on-the-shore/rebecca-on-the-shore.mp3",
-   "md5": "084148b4fd8812058b439a5e6ee0f681",
-   "licence": "ok-all",
-   "licence_note": "Mixkit Stock Music Free License (free, no attribution, YouTube + social OK) · mixkit-545-rebecca-on-the-shore/LICENSE.txt",
-   "source": "https://assets.mixkit.co/music/545/545.mp3",
-   "energy": 0.25,
-   "kinds": [
-    "story",
-    "happy"
-   ],
-   "mood": "soft sparse piano / film score",
-   "why": "closest free match to Cooper Simson's piano bed \"Every Living Breathing Moment\" (sparse, ~117-123 bpm)",
-   "bpm": 117.5,
-   "len_s": 112.0
-  },
-  {
-   "title": "Staring at the Night Sky",
-   "artist": "Alejandro Magaña (A. M.)",
-   "mixkit_id": 168,
-   "file": "mixkit-168-staring-at-the-night-sky/staring-at-the-night-sky.mp3",
-   "md5": "d2d3369d0b5c3e246a285540923aa381",
-   "licence": "ok-all",
-   "licence_note": "Mixkit Stock Music Free License (free, no attribution, YouTube + social OK) · mixkit-168-staring-at-the-night-sky/LICENSE.txt",
-   "source": "https://assets.mixkit.co/music/168/168.mp3",
-   "energy": 0.35,
-   "kinds": [
-    "story",
-    "drama"
-   ],
-   "mood": "emotional cinematic piano",
-   "why": "Cooper Simson piano-story feel, 117 bpm",
-   "bpm": 117.5,
-   "len_s": 142.028
+   "len_s": 110.384,
+   "her_in": 1.164,
+   "use_for": "stories, wins, thank-yous, testimonials"
   }
  ]
 }

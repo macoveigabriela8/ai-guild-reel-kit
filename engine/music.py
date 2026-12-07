@@ -95,7 +95,7 @@ def grid(track):
     return g
 
 
-def fit(g, dur, first_cut):
+def fit(g, dur, first_cut, near=None):
     """source_in so a downbeat lands on the first cut and the reel's end lands on a phrase end.
     Returns the best start (least tempo nudge, then earliest loud start) as a dict."""
     best = None
@@ -104,6 +104,8 @@ def fit(g, dur, first_cut):
         s = d - first_cut                         # source time at reel 0
         if s < 0 or d not in loud or s + dur > g["len"] - 0.5:
             continue
+        if near is not None and not (near - 1.0 <= s <= near + 8.0):     # stay in her approved part of the song
+            continue
         for p in g["phrases"]:
             if p <= d:
                 continue
@@ -111,7 +113,7 @@ def fit(g, dur, first_cut):
             r = (p - d) / (dur - first_cut)       # atempo ratio (>1 = play faster)
             if abs(r - 1) > MAX_NUDGE:
                 continue
-            key = (round(abs(r - 1), 3), s)
+            key = (round(abs(r - 1), 3), abs(s - near) if near is not None else s)
             if best is None or key < best[0]:
                 # source_in: played as-is by reel.py (downbeat exact on the first cut, end off by end_error_s)
                 # render_in: with the tempo nudge, so BOTH the first-cut downbeat and the phrase end land exactly
@@ -146,7 +148,11 @@ def main(a):
     order = pick(kind, energy, job.name, lib["tracks"])
     for t in order:                               # first track that fits wins
         g = grid(t)
-        f = fit(g, dur, first_cut)
+        # her approved section (her_in, her rule 2026-12-07) AND the beat sync: the start may move at most 1 s before / 8 s after
+        # her point, so a downbeat still lands on the first cut and the reel end on a phrase end; nothing fits -> her exact point
+        f = fit(g, dur, first_cut, near=t.get("her_in"))
+        if not f and "her_in" in t and t["her_in"] + dur <= g["len"] - 0.5:
+            f = {"source_in": t["her_in"], "render_in": t["her_in"], "downbeat": None, "phrase_end": None, "atempo": 1.0, "end_error_s": 0.0}
         if f:
             break
     else:

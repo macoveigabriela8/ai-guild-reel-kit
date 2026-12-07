@@ -1,5 +1,7 @@
 # MUSIC: the reel's song, picked and fitted by the skill alone
 
+**ONLY 2 tracks (her rule 2026-12-07): Digital Clouds (tools, launches, news, how-tos) and Dreaming Big (stories, wins, thank-yous).** Each starts in her approved part of the song (`her_in` in library.json, at most 1 s before / 8 s after it), still beat-synced (downbeat on the first cut, phrase end on the last frame) and measured 15.6 dB under her voice. The other 7 Mixkit tracks in the table below are OUT of the library: never pick them.
+
 `python3 engine/music.py <job>`: picks the song, fits it to the beat, prints the `job.json` `"music"` value. No reel.py change is needed:
 `music_plan()` already takes `{"file", "source_in", "under_voice_db"}`. `--render <wav>` writes a bed that fits exactly (see FIT).
 

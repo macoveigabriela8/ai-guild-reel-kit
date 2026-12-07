@@ -1,0 +1,43 @@
+{
+ "why": "Gabriela's Auphonic voice preset 'claude' (her ONE preset), copied setting for setting off her account 2026-12-07. engine/auphonic_preset.py creates it in each user's own Auphonic account, so every reel gets her exact voice sound.",
+ "preset_name": "AI Guild voice (Gabriela)",
+ "algorithms": {
+  "filtering": true,
+  "filtermethod": "bwe",
+  "leveler": true,
+  "levelermode": "musicspeech",
+  "compressor_speech": "soft",
+  "compressor_music": "same",
+  "levelerstrength_speech": 100,
+  "levelerstrength_music": -1,
+  "maxlra": 0,
+  "maxs": 0,
+  "maxm": 0,
+  "musicgain": 0,
+  "msclassifier": "on",
+  "normloudness": true,
+  "loudnesstarget": -14,
+  "maxpeak": -1.5,
+  "dualmono": false,
+  "loudnessmethod": "program",
+  "denoise": true,
+  "denoisemethod": "dynamic",
+  "denoiseamount": 12,
+  "deverbamount": 6,
+  "dehum": 0,
+  "dehumamount": 0,
+  "debreathamount": 6,
+  "cutter": false,
+  "cut_mode": "apply_cuts",
+  "silence_cutter": false,
+  "filler_cutter": false,
+  "cough_cutter": false,
+  "music_cutter": false,
+  "segments": []
+ },
+ "output_files": [
+  {
+   "format": "wav"
+  }
+ ]
+}

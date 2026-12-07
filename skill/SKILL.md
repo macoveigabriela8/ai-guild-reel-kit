@@ -34,13 +34,13 @@ Engine: `engine/reel.py` (`R` below) in THE REPO ROOT = the folder that holds th
    - drawn card for numbers, lists, chats (`SCENES.md`).
    - generated ONLY for an idea with nothing real ("imagine…", a person, a feeling): `engine/gen.py image … --dry-run` first (price), then
      `gen.py image` → `gen.py motion … --kind push` ($0) → `reel.py frames jobs/<job> <mp4> <name> --t 4` (30 fps by default; rules `BROLL-GEN.md`).
-   - write `beats.json` (sections 2-4b below), `bash engine/ship.sh jobs/<job>` (build + gates + one sheet).
+   - write `beats.json` (sections 2-4b below), `bash engine/ship.sh jobs/<job>` (build + gates + one sheet). Type engine commands exactly as written here (`bash engine/ship.sh jobs/<job>`, `python3 engine/reel.py …`): no `VAR=` in front, no `| grep` or `cd … &&` around them, or the viewer gets a permission click each time (the kit allows only the plain forms).
 3. **Storyboard (optional, only when the user asks to review before the final)**: `python3 engine/storyboard.py <job>` → notes per beat → `jobs/<job>/notes.json`.
    Otherwise go straight to step 4.
 4. **Apply notes + final**: change only the beats named (`skill/STORYBOARD.md`), then music `python3 engine/music.py jobs/<job> --render jobs/<job>/work/bed.wav`
    → `"music": {"file": …, "source_in": 0}`; SFX pairs (`SFX-PAIRS.md`, built in), sting (built in), `ship.sh` → all gates →
-   `final.mp4` + `final-sfx.mp4`. The blind 3-judge "first screen vs the reference" gate runs ONCE, on this final build only.
-Then hand it over: `open jobs/<job>/final.mp4` (the reel; `final-sfx.mp4` = the same with sound effects, the user picks) and write + open `jobs/<job>/caption.txt`.
+   `final.mp4` (WITH the approved sound effects) + `final-nosfx.mp4`. The blind 3-judge "first screen vs the reference" gate runs ONCE, on this final build only.
+Then hand it over: `open jobs/<job>/final.mp4` (the reel; `final.mp4` = the same with sound effects, the user picks) and write + open `jobs/<job>/caption.txt`.
 Tell the user in one line where both are, and that AirDrop sends the video to their phone.
 **Gates before she sees anything:** `ship.sh` must show every gate PASS, including `b-roll = SOP` (`reel.py broll_sop`: key moments on
 their brand, full-bleed; no drawn UI without a reason, max 2; no 3 pale picture beats in a row), `every screen = the reference SOP (code)` and
@@ -109,7 +109,7 @@ no longer draws them.**
   a `text` item with `"anim":"pop"` gets its last word as the screen's ONE Instrument Serif italic accent; the hook's line 2 and the CTA word sit on
   the lavender highlighter slab (#E4D8FF, -2°); the signature beat becomes a drawn card (grey line 1, line 2 huge serif italic purple); `cta2` = tile 4b
   (Comment / “WORD” on the slab / and I'll send you the link / logo tile + GitHub tile); her AI Guild sting (2.4 s) is appended to `final.mp4` and
-  `final-sfx.mp4`. Section labels are not drawn in v2 (the card owns the top). Older themes (`clean`, `paper`) still build unchanged.
+  `final.mp4`. Section labels are not drawn in v2 (the card owns the top). Older themes (`clean`, `paper`) still build unchanged.
 - **Open on the split screen (the reference; her rule 2026-11-19, replaces the old face opener)**: beat 1 = `AT` with the 2-line `title` (`"beats": 2`), a real picture under it from frame 1; NO `F` face opener.
 - **One signature screen per reel**, right after the hook, ≥ 1.0 s, hard cut: `{"w":N,"layout":"S","media":{"type":"signature","l1":"This tool is","l2":"FREE","w2":<index>}}`. In v2 it is LOCKED: full-screen her purple, the word huge in Playfair italic. Add `"no_captions"` for its words.
 - **Section headline**: not drawn in v2 (the picture owns the top).
@@ -147,8 +147,8 @@ On notes: change only those beats in `beats.json`, `reel.py build --final`, `ree
 ## 7. Sound (her rules, not negotiable)
 - Animated pictures declare their own approved sounds in `<frames dir>.sfx.json` (brand card typing → typing; stars → digital blips + pop; a highlight → marker squeak). Text typing ALWAYS has the typing sound (gate).
 - Voice: 1.03x, Auphonic "claude", mix at -14.3 LUFS.
-- Music: one bed, 16 dB under her measured voice. Default = the free licensed library (`assets/music/library.json`, picked by `engine/music.py`); pick with `"music": {"title": "digital"}` or a file `"music": {"file": "...", "source_in": 12.0}`.
-- `final-sfx.mp4` uses ONLY approved pairs, one sound per action: **typing** while text types (terminal, comment card) · **pop** when a stat lands · **double-click** when a highlight box draws. A card arriving is silent. Never add another sound; `sfx-cues.json` lists what played and why.
+- Music: one bed, 16 dB under her measured voice. ONLY 2 tracks (her rule 2026-12-07): Digital Clouds = tools, launches, news, how-tos; Dreaming Big = stories, wins, thank-yous. `engine/music.py` picks by the topic, starts in HER part of the song with a downbeat on the first cut and a phrase end on the last frame (`assets/music/library.json`); pick with `"music": {"title": "digital"}` or a file `"music": {"file": "...", "source_in": 12.0}`.
+- `final.mp4` uses ONLY approved pairs, one sound per action: **typing** while text types (terminal, comment card) · **pop** when a stat lands · **double-click** when a highlight box draws. A card arriving is silent. Never add another sound; `sfx-cues.json` lists what played and why.
 
 ## 8. Caption (after the video is approved)
 - Line 1 `Comment "WORD" to get <the thing, with "Free" if true>.` then the script as one short sentence per paragraph (tidied), then your own call to action, then 5 lowercase hashtags (tool, topic, 2 broad). Write it to `jobs/<job>/caption.txt`.

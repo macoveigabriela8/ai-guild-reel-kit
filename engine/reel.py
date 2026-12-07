@@ -5,7 +5,7 @@
         raw -> 1080x1920 at 1.03x -> words -> HER CUT LANE, unchanged (hercut.py -> her kit/cut.py, paths.CUT_LANE) -> cut.mp4 -> 4-s re-hear -> Auphonic "claude" voice
         -> words of the cut (words.json) -> her head cut out (head_rgb.mp4 + head_a.mp4)
   reel.py words   <job>            the numbered words of the cut ("12:WeKnora"), what beats.json points at
-  reel.py build   <job> [--final]  beats.json -> job.json -> render changed beats -> review.mp4 (+ final.mp4, final-sfx.mp4)
+  reel.py build   <job> [--final]  beats.json -> job.json -> render changed beats -> review.mp4 (+ final.mp4 WITH the approved sound effects, final-nosfx.mp4)
   reel.py review  <job>            review.html: the player + one numbered row per beat + a note box per beat
   reel.py qa      <job>            the measured gates (KPIs from the reference's reels); exit 1 when one fails
 """
@@ -121,19 +121,26 @@ def intake(job, a):
         ok = False
         if "--voice-raw" in a:           # a replica test: the reference's own finished audio, untouched
             shutil.copy(src, voice); ok = True
+        pre = AUPHONIC_PRESET
+        if not ok and key and not pre and "--no-auphonic" not in a:     # a new account: her voice preset, made once (engine/auphonic_preset.py)
+            pre = subprocess.run([sys.executable, str(HERE / "auphonic_preset.py")], capture_output=True, text=True).stdout.strip()
         if not ok and key and "--no-auphonic" not in a:
             r = subprocess.run(["uv", "run", "--no-project", "--with", "numpy", "python", str(CFG.AUPHONIC_PY), str(src), str(voice)], capture_output=True, text=True,
-                               env={**os.environ, "AUPHONIC_API_KEY": key, **({"AUPHONIC_PRESET": AUPHONIC_PRESET} if AUPHONIC_PRESET else {})}, timeout=900)
+                               env={**os.environ, "AUPHONIC_API_KEY": key, **({"AUPHONIC_PRESET": pre} if pre else {})}, timeout=900)
             ok = r.returncode == 0 and voice.exists()
             if not ok:
                 print("      Auphonic failed:", (r.stderr or r.stdout)[-300:])
+            else:                         # the FREE plan adds a jingle at the start and end: cut back to exactly our voice (engine/jingle.py)
+                jr = subprocess.run([sys.executable, str(HERE / "jingle.py"), str(src), str(voice)], capture_output=True, text=True)
+                print("      " + (jr.stdout or jr.stderr).strip()[-200:])
+                ok = jr.returncode == 0
         if not ok:      # never block the reel on a paid service: a local chain, flagged in status.json
             sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src), "-af", "highpass=f=80,afftdn=nf=-25,acompressor=threshold=-18dB:ratio=3:attack=5:release=80,loudnorm=I=-14:TP=-1.5:LRA=7", "-ar", "48000", str(voice)])
             (job / "voice.LOCAL-FALLBACK").write_text("Auphonic did not run; local cleanup used")
     words = job / "words.json"
     if step("words of the cut", words):
         sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(voice), "-ac", "1", "-ar", "16000", str(w / "cut16.wav")])
-        words.write_text(json.dumps(asr(w / "cut16.wav", w, "cut_asr"), indent=0))
+        words.write_text(json.dumps(one_hearing(asr(w / "cut16.wav", w, "cut_asr")), indent=0))
     if step("head cut-out (Apple Vision)", job / "head_a.mp4"):
         sh(["uv", "run", str(HERE / "matte.py"), str(cut), str(job)] + (["--crop", a[a.index("--crop") + 1]] if "--crop" in a else []) + (["--v2"] if "--v2" in a else []))
     print(f"intake done in {time.time() - t0:.0f} s · cut {dur(cut):.1f} s · next: reel.py words {job}")
@@ -147,6 +154,25 @@ GESTURES = [
 
 def _norm(t):
     return re.sub(r"[^a-z0-9']", "", t.lower())
+
+
+def one_hearing(W):
+    """the chunked ASR can hear the SAME audio twice where two pieces overlap («It's called... It's called» at 8.00-8.28 and
+    8.04-8.42, WeKnora 2026-12-07): the captions then doubled the words and the retake gate failed a clean cut. Time running
+    backwards = a second hearing: the earlier words it overlaps go, the later (fuller) hearing stays."""
+    out = []
+    for x in W:
+        if out and x["start"] < out[-1]["end"] - 0.05:
+            k = len(out)
+            while k and out[k - 1]["end"] > x["start"] + 0.05:
+                k -= 1
+            # only a REPEAT is a second hearing (an end time running long, «MCP.» into «And», is not): from the overlapped word
+            # that says the same as x onwards
+            hit = next((i for i in range(k, len(out)) if _norm(out[i]["w"]) and _norm(out[i]["w"]) == _norm(x["w"])), None)
+            if hit is not None:
+                del out[hit:]
+        out.append(x)
+    return out
 
 
 def find_restarts(W):
@@ -634,7 +660,7 @@ def build(job, a):
     if (J.get("music") or {}).get("none"):
         mgain = -90
     outs = []
-    for tag, rdir, cdir, sfx in (("review", "render", "captions-review", False),) + ((("final", "render", "captions", False), ("final-sfx", "render", "captions", True)) if "--final" in a else ()):
+    for tag, rdir, cdir, sfx in (("review", "render", "captions-review", False),) + ((("final", "render", "captions", True), ("final-nosfx", "render", "captions", False)) if "--final" in a else ()):
         lst = job / f"{rdir}/list.txt"
         lst.write_text("".join(f"file 'beat-{b['id']:02d}.mp4'\n" for b in J["beats"]))
         clst = job / f"{cdir}/list.txt"
@@ -1043,6 +1069,10 @@ def qa(job):
     lp = json.loads((job / "qa-layout.json").read_text()) if (job / "qa-layout.json").exists() else [{"beat": 0, "problem": r.stderr[-200:]}]
     fs = [x for x in lp if x["problem"].startswith(("first screen", "screen SOP"))]; lp = [x for x in lp if not x["problem"].startswith(("first screen", "screen SOP"))]
     gate("layout (overflow, clipping, collisions)", not lp, f"{len(lp)} problem(s)" + (f": beat {lp[0]['beat']} {lp[0]['problem'][:60]}" if lp else ""), "0")
+    # --- every picture by its PIXELS once settled (her note 2026-12-07: a blank card and a logo cut off at 23 s passed every gate above)
+    import qa_pictures
+    qp = qa_pictures.check(job, f)
+    gate("every picture readable (not blank, not cut off)", not qp, f"{len(qp)} problem(s)" + (f": {qp[0]['problem'][:60]}" if qp else ""), "0 (engine/qa_pictures.py)")
     if J.get("theme") == "v2" and J.get("title"):
         fs += first_screen_pixels(job, J, f)
         gate("every screen = the reference SOP (code)", not fs, f"{len(fs)} problem(s)" + (f": b{fs[0]['beat']} {fs[0]['problem'][:70]}" if fs else ""), "0 (skill/INTRO-SOP.md)")
@@ -1267,7 +1297,7 @@ def qa(job):
             if not (there and scrambled and clean): bad_g.append(f"beat {b['id']} ({'no picture on frame 0' if not there else 'not scrambled' if not scrambled else 'not clean by frame 4'})")
         gate("glitch on same-layout swaps", not bad_g, ", ".join(bad_g[:3]) or f"{len(gls)} swaps ok", "frame 0 = new picture scrambled, clean from frame 4 (the reference: 2 f before + 4 f after the cut)")
     # --- sound effects exist, at the reference's density, and can be heard
-    if (job / "final-sfx.mp4").exists() and (job / "sfx-cues.json").exists():
+    if (job / "final-nosfx.mp4").exists() and (job / "sfx-cues.json").exists():     # final.mp4 HAS the sounds (2026-12-07); the no-sound twin is the reference
         import numpy as np
         cues = json.loads((job / "sfx-cues.json").read_text())
         gate("sfx density", len(cues) >= max(6, 0.2 * d), f"{len(cues)} cues = {len(cues) / d:.2f} per s", ">= 0.2 per s (the reference 0.17-0.75)")
@@ -1275,7 +1305,7 @@ def qa(job):
         gate("intro sound at most once", sum(1 for c in cues if c["kind"] == "intro") <= 1 and all(c["t"] < 0.05 for c in cues if c["kind"] == "intro"), f"{sum(1 for c in cues if c['kind'] == 'intro')} intro cue(s)", "0 or 1, on frame 0 only (her rule)")
         gate("free = the coins", fok == len(fr_), f"{fok}/{len(fr_)} spoken 'free'", "every 'free' gets the coins, as long as the word (her rule 2026-11-19)")
         def pcm(f_): return np.frombuffer(subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(f_), "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True).stdout, np.int16).astype(np.float32) / 32768
-        a_, b_ = pcm(job / "final-sfx.mp4"), pcm(job / "final.mp4"); n_ = min(len(a_), len(b_)); df = a_[:n_] - b_[:n_]
+        a_, b_ = pcm(job / "final.mp4"), pcm(job / "final-nosfx.mp4"); n_ = min(len(a_), len(b_)); df = a_[:n_] - b_[:n_]
         heard = sum(1 for c in cues if 20 * np.log10(np.sqrt(np.mean(df[int(c["t"] * 16000):int((c["t"] + 0.3) * 16000)] ** 2)) + 1e-9) > -42)
         gate("sfx audible", heard >= 0.85 * len(cues), f"{heard}/{len(cues)} cues heard", ">= 85 % above -42 dBFS")
     gate("every beat has a picture", all((b.get("media") or {}).get("type") or b["layout"] == "F" for b in J["beats"]), "", "100 %")
@@ -1328,6 +1358,17 @@ def main():
         n = len(list(out.glob("*.jpg"))); im = sh(["ffprobe", "-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", str(out / "0001.jpg")]).stdout.strip()
         (job / "frames" / f"{a[3]}.json").write_text(json.dumps({"count": n, "fps": fps_}))
         print(json.dumps({"type": "frames", "dir": f"frames/{a[3]}", "count": n, "fps": fps_, "size": im}))
+        # a clip must be ONE shot with a picture in every frame (her note 2026-12-07: the «source» clip ran into the demo's next
+        # scene: a blank card, then a logo cut off): a scene cut or a flat frame inside the clip stops here, with the times to use
+        import numpy as np
+        from PIL import Image
+        G = [np.asarray(Image.open(f_).convert("L").resize((64, 36)), np.float32) for f_ in sorted(out.glob("*.jpg"))]
+        cuts = [i for i in range(1, len(G)) if np.abs(G[i] - G[i - 1]).mean() > 28]
+        flat = [i for i, g_ in enumerate(G) if g_.std() < 6]
+        if cuts or flat:
+            first = min(cuts + flat); ss_ = float(o("--ss", "0"))
+            sys.exit(f"frames STOP: {a[3]} has {'a scene cut' if cuts and first == cuts[0] else 'a blank frame'} at +{first / fps_:.2f} s "
+                     f"(source {ss_ + first / fps_:.2f} s). One shot only: use --t {max(0.5, first / fps_ - 0.1):.1f} or another --ss.")
     elif cmd == "build": build(job, a)
     elif cmd == "review": review(job)
     elif cmd == "qa": sys.exit(qa(job))

@@ -33,16 +33,33 @@ if (args.includes('--qa')) {          // layout QA: every beat at several moment
   await page.goto(pathToFileURL(join(HERE, 'comp/index.html')).href, { waitUntil: 'load' });
   await page.evaluate(() => { window.__ready = false; window.preload().then(() => { window.__ready = true; }); return 1; });
   await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000 });
-  const found = [];
+  const found = [], rects = [];
   for (const b of J.beats) {
     const d = b.t1 - b.t0, ts = new Set([b.t0 + Math.min(0.45, d * 0.5), b.t0 + d * 0.6, b.t1 - 0.2]);
     for (const it of ((b.media || {}).items || [])) { ts.add(Math.min(b.t1 - 0.18, it.ts + 0.5)); ts.add(Math.min(b.t1 - 0.18, it.ts + 1.4)); }
     const probs = new Set();
     for (const t of ts) { await page.evaluate(t => window.renderAt(t), t); for (const p of await page.evaluate(() => window.layoutProblems())) probs.add(p); }
     for (const p of probs) found.push({ beat: b.id, problem: p });
+    // picture boxes at each SETTLED moment (each item 1.4 s after it arrives, the beat's last 0.25 s): qa_pictures.py reads their pixels
+    const settled = new Set([b.t1 - 0.25]);
+    for (const it of ((b.media || {}).items || [])) if (it.ts + 1.4 < b.t1 - 0.25) settled.add(it.ts + 1.4);
+    for (const t of settled) {
+      await page.evaluate(t => window.renderAt(t), t);
+      // the VISIBLE picture: each img / canvas / video inside a stack item or the camera-screen card, clipped by every
+      // overflow-hidden parent (the wrapper item spans the whole width; the card the viewer sees is smaller)
+      const boxes = await page.evaluate(() => [...document.querySelectorAll('[data-qa=v2card] img, [data-qa=v2card] canvas, [data-qa=v2card] video, [data-qa=item] img, [data-qa=item] canvas, [data-qa=item] video')]
+        .filter(e => !e.closest('[data-bleed]'))
+        .map(e => { let r = e.getBoundingClientRect(), x0 = r.left, y0 = r.top, x1 = r.right, y1 = r.bottom, op = 1;
+          for (let a = e; a && a !== document.body; a = a.parentElement) { const cs = getComputedStyle(a); op *= +cs.opacity;
+            if (cs.overflow !== 'visible' || cs.clipPath !== 'none') { const q = a.getBoundingClientRect(); x0 = Math.max(x0, q.left); y0 = Math.max(y0, q.top); x1 = Math.min(x1, q.right); y1 = Math.min(y1, q.bottom); } }
+          return op > 0.9 ? [x0, y0, x1 - x0, y1 - y0] : null; })
+        .filter(r => r && r[2] > 120 && r[3] > 120));
+      if (boxes.length) rects.push({ beat: b.id, t, rects: boxes });
+    }
   }
   await browser.close();
   writeFileSync(join(jobdir, 'qa-layout.json'), JSON.stringify(found, null, 1));
+  writeFileSync(join(jobdir, 'qa-rects.json'), JSON.stringify(rects, null, 1));
   for (const f of found) console.log(`  beat ${f.beat}: ${f.problem}`);
   console.log(`layout qa: ${found.length} problem(s)`);
   process.exit(found.length ? 1 : 0);

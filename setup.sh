@@ -99,21 +99,30 @@ p.write_text(t)
 PY
 }
 envhas() { grep -qE "^$1=.+" .env; }
+# THE 2 PAID EXTRAS: each said in one line (what it is for, what it costs, what happens without it), the key page opens, the key is
+# pasted hidden and saved in .env (never in git). Her ask 2026-12-07: «explain why each key, very concise, guide how to create it».
+key_step() {   # key_step VAR "title" "why + cost" "without it" URL "where on the page" [after-cmd]
+  echo; echo "  $2"; echo "     $3"; echo "     Without it: $4"
+  if ask "Add it now?"; then
+    open "$5" 2>/dev/null
+    echo "     1. The page opened in your browser: sign up or sign in."
+    echo "     2. $6"
+    read -r -s -p "     3. Paste the key here, press Enter (it stays hidden): " K; echo
+    if [ -z "$K" ]; then note "no key pasted: $4"; return; fi
+    setkey "$1" "$K"
+    if [ -n "${7:-}" ]; then
+      if eval "$7" >/dev/null 2>&1; then ok "saved in .env (only on this Mac)"; else setkey "$1" ""; note "that key did not work (nothing saved): run bash setup.sh again and paste it once more"; fi
+    else ok "saved in .env (only on this Mac)"; fi
+  else note "skipped: $4 (add it any time: bash setup.sh)"; fi
+}
 if [ $YES = 0 ] && ! envhas AUPHONIC_API_KEY; then
-  if ask "Clean your voice with Auphonic (studio sound, free 2 h a month at auphonic.com)? No = a free local cleanup"; then
-    open "https://auphonic.com" 2>/dev/null
-    echo "  Your browser opened auphonic.com: sign up or sign in (free), click your name > Account Settings, copy the API Key."
-    read -r -s -p "  Paste the key here and press Enter (it stays hidden): " K; echo
-    [ -n "$K" ] && setkey AUPHONIC_API_KEY "$K" && ok "Auphonic key saved in .env" || note "no key typed: the free local cleanup runs"
-  else note "voice: the free local cleanup (add AUPHONIC_API_KEY to .env any time)"; fi
+  key_step AUPHONIC_API_KEY "🎙  1/2 Voice cleanup (Auphonic)" "Studio-clean voice, same sound as Gabriela's reels. Free 2 hours a month (its jingle is cut off for you), then paid." \
+    "a free cleanup on this Mac (good, a little less clean)" "https://auphonic.com/accounts/settings/" "Find «API Key» on that page and copy it." \
+    "python3 engine/auphonic_preset.py"
 fi
 if [ $YES = 0 ] && ! envhas KIE_API_KEY; then
-  if ask "Generate AI b-roll pictures with kie.ai (paid, capped at \$0.50 a reel)? No = real screenshots and drawn cards only"; then
-    open "https://kie.ai" 2>/dev/null
-    echo "  Your browser opened kie.ai: sign in, open API Keys in your dashboard, create one and copy it."
-    read -r -s -p "  Paste the key here and press Enter (it stays hidden): " K; echo
-    [ -n "$K" ] && setkey KIE_API_KEY "$K" && ok "kie.ai key saved in .env" || note "no key typed: no generated b-roll"
-  else note "no generated b-roll (add KIE_API_KEY to .env any time)"; fi
+  key_step KIE_API_KEY "🖼  2/2 AI photos for b-roll (kie.ai)" "Photos for moments with nothing real to show (an idea, a person, a story). About \$0.02 a photo, never more than \$0.50 a reel; add a few dollars of credit." \
+    "real screenshots, logos and drawn cards only" "https://kie.ai/api-key" "Click «Create API key» (or copy the one shown)."
 fi
 mkdir -p vendor/cutlane/projects jobs
 # every path below comes from engine/paths.py (the ONE place that resolves them: shell env > .env > default)
@@ -140,7 +149,7 @@ if [ "${MISSING_BYO:-0}" -gt 0 ]; then      # Gabriela's exact sound set (pack s
 fi
 ML="$(cfg MUSIC_LIST)"
 if [ -f "$ML" ]; then ok "music list: $ML"
-else ok "music: the 9 free licensed beds in assets/music (engine/music.py picks one per reel)"; fi
+else ok "music: Digital Clouds + Dreaming Big (engine/music.py picks one per reel, beat-synced)"; fi
 
 echo "7/8 the skill for Claude Code"
 SK="$HOME/.claude/skills/ai-guild-reel-kit"

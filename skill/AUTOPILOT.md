@@ -108,7 +108,7 @@ Known limit: the panel's "icons" line stays low when the tool has no mark that r
 ## 7. Hand-off to her (ONE short message)
 The storyboard command (`python3 engine/storyboard.py <job>`, restart it after a rebuild), the music track, any line the cut lane
 dropped, minutes / tokens / $ so far, and each gate that still fails with why. Her notes come back in `notes.json` (ONE pass):
-change only the beats named, `ship.sh --new-phase`, then `--judge` for the final, `final-sfx.mp4`.
+change only the beats named, `ship.sh --new-phase`, then `--judge` for the final, `final.mp4`.
 
 ## 8. Every note from reel 1 → where it now lives
 | her note | rule | enforced by |

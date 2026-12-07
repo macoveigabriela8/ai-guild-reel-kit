@@ -48,7 +48,7 @@ Seen across his reels and the two references she gave (the stack Mesarich, the r
 - Her: the real footage inside a rounded card at the bottom, her cut-out head popping over its top edge (Apple Vision). Her hair never reaches the caption line.
 - Captions: Poppins Bold, black, 1-3 words, on their own layer above everything.
 - Claude Code = the orange crab (`assets/logos/clawd-1024.png`), never the starburst. Logos come from her library first.
-- Sounds: ONLY her approved pairs, one sound per action (typing while text types · pop when a stat lands · double-click when a highlight draws). Two files every time: `final.mp4` (music only) and `final-sfx.mp4`.
+- Sounds: ONLY her approved pairs, one sound per action (typing while text types · pop when a stat lands · double-click when a highlight draws). Two files every time: `final.mp4` (music only) and `final.mp4`.
 - Other themes kept in the engine (`paper`, `midnight`, `violet`) are NOT her look; use only if she asks.
 
 ## 6. The supreme test (how we know the skill works)

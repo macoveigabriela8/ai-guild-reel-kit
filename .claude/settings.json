@@ -1,13 +1,13 @@
 {
   "permissions": {
     "allow": [
-      "Bash(python3 engine/:*)",
+      "Bash(python3 engine/*)",
       "Bash(bash engine/ship.sh:*)",
-      "Bash(node engine/:*)",
-      "Bash(uv run engine/:*)",
+      "Bash(node engine/*)",
+      "Bash(uv run engine/*)",
       "Bash(ffmpeg:*)",
       "Bash(ffprobe:*)",
-      "Bash(open jobs/:*)",
+      "Bash(open jobs/*)",
       "Read(./**)",
       "Edit(./jobs/**)",
       "Write(./jobs/**)"
