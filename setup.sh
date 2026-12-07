@@ -10,6 +10,7 @@ ok()   { printf "  \033[32mok\033[0m     %s\n" "$*"; }
 miss() { printf "  \033[31mMISSING\033[0m %s\n" "$*"; BAD=$((BAD + 1)); }
 note() { printf "  note   %s\n" "$*"; }
 ask()  { [ $YES = 1 ] && return 0; read -r -p "  $1 [y/N] " r; [[ "$r" =~ ^[Yy] ]]; }
+need() { local m="${1%\?}"; printf "  ...    %s\n" "${m/#Install /installing: }"; return 0; }      # a required step: done without a question (only the paid extras are asked)
 BAD=0
 # MAC ONLY, said before anything is installed (her rule 2026-12-07: a Windows user hears it at the very first attempt)
 if [ "$(uname -s)" != "Darwin" ] || [ "$(uname -m)" != "arm64" ]; then
@@ -29,29 +30,29 @@ have() { command -v "$1" >/dev/null 2>&1; }
 # Command Line Tools (a few minutes). Then this script puts brew on PATH for the rest of the run and for every new Terminal.
 for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do [ -x "$b" ] && ! have brew && eval "$("$b" shellenv)"; done
 if have brew; then ok "Homebrew"
-elif ask "Homebrew (the Mac's app store for tools) is missing. Install it now? It asks for your Mac password once (nothing shows while you type)"; then
+elif need "Homebrew (the Mac's app store for tools) is missing. Install it now? It asks for your Mac password once (nothing shows while you type)"; then
   if [ $YES = 1 ]; then NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
   else /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; fi
   eval "$(/opt/homebrew/bin/brew shellenv)" && grep -q 'brew shellenv' "$HOME/.zprofile" 2>/dev/null || echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> "$HOME/.zprofile"
   have brew && ok "Homebrew" || miss "Homebrew did not install: https://brew.sh"
 else miss "Homebrew: https://brew.sh (one line in Terminal)"; fi
 if have ffmpeg && have ffprobe; then ok "ffmpeg $(ffmpeg -version | head -1 | awk '{print $3}')"
-elif have brew && ask "ffmpeg is missing. Install it with Homebrew (brew install ffmpeg)?"; then brew install ffmpeg && ok "ffmpeg"
+elif have brew && need "ffmpeg is missing. Install it with Homebrew (brew install ffmpeg)?"; then brew install ffmpeg && ok "ffmpeg"
 else miss "ffmpeg: brew install ffmpeg   (Homebrew: https://brew.sh)"; fi
 if have node && [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 18 ]; then ok "node $(node -v)"
-elif have brew && ask "node 18+ is missing. Install it with Homebrew (brew install node)?"; then brew install node && ok "node"
+elif have brew && need "node 18+ is missing. Install it with Homebrew (brew install node)?"; then brew install node && ok "node"
 else miss "node 18+: brew install node"; fi
 if have rsvg-convert; then ok "rsvg-convert (the cut lane's start check needs it)"
-elif have brew && ask "rsvg-convert is missing (the cut lane will not start without it). Install it with Homebrew (brew install librsvg)?"; then brew install librsvg && ok "rsvg-convert"
+elif have brew && need "rsvg-convert is missing (the cut lane will not start without it). Install it with Homebrew (brew install librsvg)?"; then brew install librsvg && ok "rsvg-convert"
 else miss "rsvg-convert: brew install librsvg   (the cut lane refuses to start without it)"; fi
 FREE_GB=$(df -g . | awk 'NR==2 {print $4}')
 if [ "${FREE_GB:-0}" -ge 30 ]; then ok "${FREE_GB} GB free disk"
 else miss "only ${FREE_GB} GB free disk: the cut lane needs 30 GB free to start (empty the Trash, delete old jobs/)"; fi
 if have uv && have uvx; then ok "uv $(uv --version | awk '{print $2}')"
-elif have brew && ask "uv is missing (it runs the Python tools). Install it with Homebrew (brew install uv)?"; then brew install uv && ok "uv"
+elif have brew && need "uv is missing (it runs the Python tools). Install it with Homebrew (brew install uv)?"; then brew install uv && ok "uv"
 else miss "uv: brew install uv"; fi
 [ -x "$HOME/.local/bin/claude" ] && ! have claude && export PATH="$HOME/.local/bin:$PATH"
-if ! have claude && ask "Claude Code (the claude command) is missing; the cut asks it for the edit. Install it now (official installer)?"; then
+if ! have claude && need "Claude Code (the claude command) is missing; the cut asks it for the edit. Install it now (official installer)?"; then
   curl -fsSL https://claude.ai/install.sh | bash; export PATH="$HOME/.local/bin:$PATH"
 fi
 if ! have claude; then miss "claude: install Claude Code (https://claude.com/claude-code), then type claude once in Terminal and sign in"
@@ -63,7 +64,7 @@ echo "3/8 python packages for engine/reel.py (numpy, pillow, scipy)"
 # (fresh-Mac test 2026-12-07: setup filled Homebrew's Python, the reel then ran Apple's and stopped on «No module named scipy»)
 for PY in $(which -a python3 /usr/bin/python3 2>/dev/null | awk '!seen[$0]++'); do
   if "$PY" -c "import numpy, PIL, scipy" 2>/dev/null; then ok "numpy + pillow + scipy in $PY"
-  elif ask "$PY lacks numpy / pillow / scipy. Install them for your user?"; then
+  elif need "$PY lacks numpy / pillow / scipy. Install them for your user?"; then
     { "$PY" -m pip install --user -q numpy pillow scipy 2>/dev/null || "$PY" -m pip install --user -q --break-system-packages numpy pillow scipy; } \
       && "$PY" -c "import numpy, PIL, scipy" && ok "numpy + pillow + scipy in $PY" || miss "numpy + pillow + scipy in $PY: $PY -m pip install --user numpy pillow scipy"
   else miss "numpy + pillow + scipy: $PY -m pip install --user numpy pillow scipy"; fi
@@ -75,10 +76,10 @@ pwdir() { (cd engine && node -e "const p=require('path');let r;try{r=require.res
 # its Chromium lives in ~/Library/Caches/ms-playwright, per user: a found module does not mean a browser
 pwchrome() { node -e "const fs=require('fs');process.exit(fs.existsSync(require(process.argv[1]).chromium.executablePath())?0:1)" "$1" 2>/dev/null; }
 PW="$(pwdir)"
-if [ -z "$PW" ] && have npm && ask "Install Playwright here (npm install)?"; then npm install --silent; PW="$(pwdir)"; fi
+if [ -z "$PW" ] && have npm && need "Install Playwright here (npm install)?"; then npm install --silent; PW="$(pwdir)"; fi
 if [ -z "$PW" ]; then miss "playwright: npm install && npx playwright install chromium"
 elif pwchrome "$PW"; then ok "playwright + chromium ($PW)"
-elif ask "Playwright has no Chromium for this user yet. Download it (about 150 MB)?"; then node "$PW/cli.js" install chromium && ok "playwright + chromium ($PW)"
+elif need "Playwright has no Chromium for this user yet. Download it (about 150 MB)?"; then node "$PW/cli.js" install chromium && ok "playwright + chromium ($PW)"
 else miss "chromium: node \"$PW/cli.js\" install chromium"; fi
 
 echo "5/8 settings (.env)"
@@ -114,44 +115,33 @@ mkdir -p vendor/cutlane/projects jobs
 # every path below comes from engine/paths.py (the ONE place that resolves them: shell env > .env > default)
 cfg() { python3 -c "import sys; sys.path.insert(0, 'engine'); import paths; print(paths.$1)"; }
 if [ ! -d "$(cfg JUDGE_REFS)" ] && ! grep -q '^REEL_NO_JUDGE=' .env; then
-  printf '\n# added by setup.sh: no QA judge reference frames on this Mac\nREEL_NO_JUDGE=1\n' >> .env; note "QA judge off (REEL_NO_JUDGE=1 in .env): no reference frames at $(cfg JUDGE_REFS)"
+  printf '\n# added by setup.sh: no QA judge reference frames on this Mac\nREEL_NO_JUDGE=1\n' >> .env
 fi
 
 echo "6/8 sounds and music (your own copies: never in git)"
 SFX="$(cfg SFX_DIR)"; N="$(python3 engine/fetch_sfx.py --missing)"
 if [ "$N" = 0 ]; then ok "approved SFX in $SFX"
-elif ask "$N approved sounds / music beds missing. Download them from Mixkit (free licence, about 35 MB) into $SFX and assets/music?"; then python3 engine/fetch_sfx.py
+elif need "$N approved sounds / music beds missing. Download them from Mixkit (free licence, about 35 MB) into $SFX and assets/music?"; then python3 engine/fetch_sfx.py
 else note "sounds + music skipped: those motions are silent, no music bed (python3 engine/fetch_sfx.py any time)"; fi
 for f in $(python3 -c "import json; print(' '.join(r['file'] for r in json.load(open('config/sfx-approved.json')).get('bring_your_own', [])))"); do
-  [ -f "$SFX/$f" ] || note "bring your own: $f (from a sound pack, cannot be shared): put it in $SFX, else that motion is silent"
+  [ -f "$SFX/$f" ] || MISSING_BYO=$(( ${MISSING_BYO:-0} + 1 )) # note "bring your own: $f (from a sound pack, cannot be shared): put it in $SFX, else that motion is silent"
 done
 PACK="$(cfg SFX_PACK)"
-[ -d "$PACK" ] && ok "second SFX pack: $PACK" || note "no second SFX pack ($PACK): its motions are silent. Point REEL_SFX_PACK in .env at your own sound folder to add one"
+[ -d "$PACK" ] && ok "second SFX pack: $PACK" || MISSING_BYO=$(( ${MISSING_BYO:-0} + 1 ))
+[ "${MISSING_BYO:-0}" -gt 0 ] && note "a few optional extra sound effects are not included (licences): the reel works without them"
 ML="$(cfg MUSIC_LIST)"
 if [ -f "$ML" ]; then ok "music list: $ML"
-elif [ $YES = 0 ]; then
-  read -r -p "  Folder with music you may use under your reels (Enter = skip): " MD
-  if [ -n "$MD" ] && [ -d "${MD/#\~/$HOME}" ]; then
-    python3 - "${MD/#\~/$HOME}" "$ML" <<'PY'
-import json, sys
-from pathlib import Path
-src, out = Path(sys.argv[1]), Path(sys.argv[2])
-t = [{"title": f.stem, "file": str(f), "source_in": 0.0, "bed_db": -21} for f in sorted(src.iterdir()) if f.suffix.lower() in (".mp3", ".m4a", ".wav", ".aac")]
-out.write_text(json.dumps({"why": "made by setup.sh from " + str(src) + ": put your favourite first (it is the default)", "tracks": t}, indent=1))
-print(f"  ok     music list: {len(t)} track(s) -> {out}")
-PY
-  else ok "music: the 9 free licensed beds in assets/music (engine/music.py picks one per reel)"; fi
 else ok "music: the 9 free licensed beds in assets/music (engine/music.py picks one per reel)"; fi
 
 echo "7/8 the skill for Claude Code"
 SK="$HOME/.claude/skills/ai-guild-reel-kit"
 if [ -e "$SK" ]; then ok "skill already installed: $SK -> $(readlink "$SK" || echo folder)"
-elif ask "Link this repo's skill into Claude Code ($SK -> $REPO/skill)?"; then mkdir -p "$HOME/.claude/skills" && ln -s "$REPO/skill" "$SK" && ok "skill linked"
+elif need "Link this repo's skill into Claude Code ($SK -> $REPO/skill)?"; then mkdir -p "$HOME/.claude/skills" && ln -s "$REPO/skill" "$SK" && ok "skill linked"
 else note "skill not linked: ln -s \"$REPO/skill\" \"$SK\""; fi
 
 echo "8/8 speech models (downloaded once, about 6 GB, so your first reel starts at once)"
 if [ -e "$HOME/.cache/video-editor/whisperx-venv/.deps-ok" ] && ls "$HOME/.cache/huggingface/hub" 2>/dev/null | grep -q whisper-large-v3-turbo; then ok "speech models already here"
-elif ask "Download the speech models now (WhisperX for the cut + Whisper turbo for the words, about 6 GB, 5-15 min)?"; then
+elif need "Download the speech models now (WhisperX for the cut + Whisper turbo for the words, about 6 GB, 5-15 min)?"; then
   W="$(mktemp -d)"; say -o "$W/hello.aiff" "Hello, this is a test of the reel kit. One, two, three." && ffmpeg -hide_banner -loglevel error -y -i "$W/hello.aiff" -ac 1 -ar 16000 "$W/hello.wav"
   if bash vendor/cutlane/.claude/skills/rough-cut/scripts/transcribe.sh --file "$W/hello.wav" --out "$W/wx.json" >"$W/wx.log" 2>&1 \
      && uvx --from mlx-whisper python engine/asr_chunks.py "$W/hello.wav" "$W/mlx.json" >"$W/mlx.log" 2>&1; then ok "speech models ready (heard: $(python3 -c "import json,sys; print(' '.join(w['w'] for w in json.load(open(sys.argv[1]))['words'])[:60])" "$W/mlx.json"))"
