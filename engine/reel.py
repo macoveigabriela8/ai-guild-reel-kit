@@ -175,6 +175,8 @@ def find_restarts(W):
             h_ = next((h for h in range(i + 1, min(n - m_ + 1, i + 4)) if T[st] and T[h:h + m_] == T[st:st + m_]), None)
             if h_ is not None:
                 hit = h_; i = st
+            elif T[i] and T[i] in T[i + 1:i + 3]:      # «components and... and seven»: only the trailed-off word goes, the sentence stays
+                hit = i + 1 + T[i + 1:i + 3].index(T[i])
         if hit:
             out.append((max(0.0, W[i]["start"] - 0.04), max(W[i]["start"], W[hit]["start"] - 0.05), " ".join(w["w"] for w in W[i:hit])))
             i = hit
