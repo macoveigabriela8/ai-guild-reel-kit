@@ -22,6 +22,8 @@ It asks two optional extras: **Auphonic** (studio voice, free 2 h a month) and *
 cd ~/ai-guild-reel-kit && claude
 ```
 
+Sign in to Claude if asked, and say **Yes** when it asks whether you trust this folder (that lets the kit run its own steps without asking you each time).
+
 **3. Make a reel.** Type `edit this reel:` then drag your video file into the window and press Enter. Add a link to the tool you talk about if you have one.
 **About 30-45 minutes per reel** (the first one a little longer). You can do other things meanwhile. The finished video opens by itself, with the caption next to it.
 Want to see the plan before the final video? Say `show me the storyboard first`.
