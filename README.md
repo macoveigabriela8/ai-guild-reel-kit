@@ -67,7 +67,7 @@ These cannot be shared in git or downloaded for you. Each one is optional: witho
 | `count-blips.mp3` (the GitHub stars count sound, from a paid SFX pack) | `assets/sfx-approved/` | the stars count is silent |
 | `clock-ticking.mp3` (a running clock, from a bundled editor library) | `assets/sfx-approved/` | not played by the engine today |
 | the second SFX pack (`subtle woosh.mp3`, `simple high pop.mp3`, ...) | `assets/sfx-pack/` or `REEL_SFX_PACK` | layout-cut whooshes and title pops are silent |
-| your end sting video | `assets/brand/sting-9x16.mp4` or `REEL_STING` | the reel ends without a sting |
+| your own end sting (the AI Guild sting ships with the kit) | `REEL_STING` in `.env`, or delete `assets/brand/sting-9x16.mp4` for none | - |
 | Auphonic key + your own preset id | `.env`: `AUPHONIC_API_KEY`, `AUPHONIC_PRESET` | a local ffmpeg voice cleanup runs (flagged) |
 | kie.ai key | `.env`: `KIE_API_KEY` | no generated b-roll |
 | 3 reference opening frames for the blind judge | `REEL_JUDGE_REFS` | the paid judge panel is off; every other gate runs |

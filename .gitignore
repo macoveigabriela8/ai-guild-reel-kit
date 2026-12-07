@@ -17,9 +17,7 @@ assets/sfx-approved/
 assets/sfx-pack/
 config/music-approved.json
 
-# ---- your own end sting (optional; REEL_STING)
-assets/brand/*
-!assets/brand/.gitkeep
+# ---- the AI Guild end sting is shipped (assets/brand/sting-9x16.mp4); REEL_STING points at your own, delete the file for none
 
 # ---- media anywhere else (a vendored file that should be shared gets a "!path" line here, on purpose)
 *.mp4
@@ -48,3 +46,5 @@ assets/logos/*
 !assets/logos/MARKS.json
 !assets/logos/simple-icons/
 package-lock.json
+
+!assets/brand/sting-9x16.mp4
