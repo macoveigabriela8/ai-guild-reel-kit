@@ -55,6 +55,10 @@ else miss "uv: brew install uv"; fi
 if ! have claude && need "Claude Code (the claude command) is missing; the cut asks it for the edit. Install it now (official installer)?"; then
   curl -fsSL https://claude.ai/install.sh | bash; export PATH="$HOME/.local/bin:$PATH"
 fi
+# a NEW Terminal window must find brew and claude too (step 2 of the next steps types `claude`)
+touch "$HOME/.zprofile"
+have brew && ! grep -q 'brew shellenv' "$HOME/.zprofile" && echo "eval \"\$($(command -v brew) shellenv)\"" >> "$HOME/.zprofile"
+[ -x "$HOME/.local/bin/claude" ] && ! grep -q '.local/bin' "$HOME/.zprofile" && echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zprofile"
 if ! have claude; then miss "claude: install Claude Code (https://claude.com/claude-code), then type claude once in Terminal and sign in"
 elif [ "$(cd "${TMPDIR:-/tmp}" && claude -p "Reply with the single word OK" --tools "" --setting-sources "" 2>/dev/null | tr -dc 'OK')" = "OK" ]; then ok "claude is installed and signed in"
 else note "Claude Code is installed; you sign in the first time you type claude (step 2 below, a Pro or Max plan)"; fi
