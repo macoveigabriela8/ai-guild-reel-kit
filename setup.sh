@@ -132,7 +132,12 @@ for f in $(python3 -c "import json; print(' '.join(r['file'] for r in json.load(
 done
 PACK="$(cfg SFX_PACK)"
 [ -d "$PACK" ] && ok "second SFX pack: $PACK" || MISSING_BYO=$(( ${MISSING_BYO:-0} + 1 ))
-[ "${MISSING_BYO:-0}" -gt 0 ] && note "a few optional extra sound effects are not included (licences): the reel works without them"
+if [ "${MISSING_BYO:-0}" -gt 0 ]; then      # Gabriela's exact sound set (pack sounds), from her public AI Guild Drive folder
+  T="$(mktemp -d)"
+  if curl -fsSL "https://drive.google.com/uc?export=download&id=1U_PVnSiEWeagajZ-Lm-EeLZe5YPimH7n" -o "$T/s.zip" && unzip -oq "$T/s.zip" -d "$T"; then
+    mkdir -p "$SFX" "$PACK"; cp -n "$T/sfx-approved/"* "$SFX/" 2>/dev/null; cp -n "$T/sfx-pack/"* "$PACK/" 2>/dev/null; ok "AI Guild sound set (33 sounds) downloaded"
+  else note "the AI Guild sound set could not be downloaded now: run bash setup.sh again later (the reel works without it)"; fi
+fi
 ML="$(cfg MUSIC_LIST)"
 if [ -f "$ML" ]; then ok "music list: $ML"
 else ok "music: the 9 free licensed beds in assets/music (engine/music.py picks one per reel)"; fi
