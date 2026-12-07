@@ -57,7 +57,7 @@ if ! have claude && need "Claude Code (the claude command) is missing; the cut a
 fi
 if ! have claude; then miss "claude: install Claude Code (https://claude.com/claude-code), then type claude once in Terminal and sign in"
 elif [ "$(cd "${TMPDIR:-/tmp}" && claude -p "Reply with the single word OK" --tools "" --setting-sources "" 2>/dev/null | tr -dc 'OK')" = "OK" ]; then ok "claude is installed and signed in"
-else miss "claude is installed but not signed in: type claude in Terminal once, sign in (a Pro or Max plan), then run bash setup.sh again"; fi
+else note "Claude Code is installed; you sign in the first time you type claude (step 2 below, a Pro or Max plan)"; fi
 
 echo "3/8 python packages for engine/reel.py (numpy, pillow, scipy)"
 # installed for EVERY python3 on this Mac (Apple's and Homebrew's): which one a Terminal finds first depends on its PATH
