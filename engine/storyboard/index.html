@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel Storyboard</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="queue" id="queue">
+    <button class="qa" id="prev" aria-label="Previous reel">‹</button>
+    <button class="qname" id="qname" aria-haspopup="true"><span class="qn" id="qn"></span><span class="nm" id="qtitle"></span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg></button>
+    <button class="qa" id="next" aria-label="Next reel">›</button>
+    <div class="sheet" id="sheet" hidden></div>
+  </div>
+  <div class="seg" id="view" role="tablist" aria-label="View">
+    <button data-v="play" class="on">Play</button><button data-v="list">All beats</button>
+  </div>
+  <button class="send" id="send">Approve all</button>
+</header>
+
+<main class="stage" id="stage">
+  <div class="frame"><img id="big" alt=""><div class="no" id="no">1</div></div>
+  <aside class="side" id="side">
+    <p class="say" id="say"></p>
+    <button class="mic" id="mic" aria-label="Hold to talk">
+      <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg>
+    </button>
+    <div class="hint" id="hint">Hold to talk <span>· or hold <kbd>M</kbd></span></div>
+    <div class="note"><p></p><button class="x" aria-label="Remove note">×</button></div>
+    <button class="link type">Type instead</button>
+  </aside>
+</main>
+
+<main class="list" id="list" hidden></main>
+
+<footer class="dock">
+  <button class="play" id="play" aria-label="Play (Space)">
+    <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+    <svg viewBox="0 0 24 24" class="i-pause"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>
+  </button>
+  <div class="seg speed" id="speed" aria-label="Speed">
+    <button data-r="1">1×</button><button data-r="1.75">1.75×</button><button data-r="2">2×</button>
+  </div>
+  <div class="clock" id="clock">0:00</div>
+  <nav class="film" id="film" aria-label="Beats"></nav>
+</footer>
+
+<textarea id="type" rows="2" placeholder="Type a note, Enter to save"></textarea>
+<div class="toast" id="toast" role="status"></div>
+<audio id="audio" preload="auto"></audio>
+<script>window.SB = /*__DATA__*/null;</script>
+<script src="/static/app.js"></script>
+</body>
+</html>

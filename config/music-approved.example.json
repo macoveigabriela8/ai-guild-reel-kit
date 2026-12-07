@@ -1,0 +1,11 @@
+{
+ "why": "Music you approved under your voice. reel.py picks a track by title from beats.json's \"music\": {\"title\": ...}, else the first one. file = an absolute path to YOUR music file (music is never in the repo: licences). source_in = where in the track to start (s).",
+ "tracks": [
+  {
+   "title": "My first approved track",
+   "file": "/Users/YOU/Music/reel-music/track.mp3",
+   "source_in": 0.0,
+   "bed_db": -21
+  }
+ ]
+}

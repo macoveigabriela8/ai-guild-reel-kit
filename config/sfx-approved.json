@@ -1,0 +1,82 @@
+{
+ "why": "The approved SFX files the engine plays (engine/reel.py SOUND table, skill/SFX-PAIRS.md). Sound files are NOT in git (Mixkit licence: use in videos, no redistribution). setup.sh downloads each from Mixkit by id into assets/sfx-approved/ and checks the hash, so every Mac gets the same bytes.",
+ "url": "https://assets.mixkit.co/active_storage/sfx/{id}/{id}-preview.mp3",
+ "files": [
+  {
+   "file": "stat-land__pop__2358.mp3",
+   "motion": "stat-land",
+   "mixkit_id": "2358",
+   "sha256_16": "14aad47518786ea2"
+  },
+  {
+   "file": "typing__modern-keyboard__1386.mp3",
+   "motion": "typing",
+   "mixkit_id": "1386",
+   "sha256_16": "1e2f60a8c637d5e7"
+  },
+  {
+   "file": "list-pop__hard-pop__2364.mp3",
+   "motion": "list-pop",
+   "mixkit_id": "2364",
+   "sha256_16": "2fc680a90f2e9a09"
+  },
+  {
+   "file": "card-in__air-woosh__1489.mp3",
+   "motion": "card-in",
+   "mixkit_id": "1489",
+   "sha256_16": "8af9843a636d3b49"
+  },
+  {
+   "file": "card-in__paper-slide__1530.mp3",
+   "motion": "card-in",
+   "mixkit_id": "1530",
+   "sha256_16": "630ac68a95829c9b"
+  },
+  {
+   "file": "symbol-pop__soap-bubble-sound__2925.mp3",
+   "motion": "symbol-pop",
+   "mixkit_id": "2925",
+   "sha256_16": "92a0c7684c96d860"
+  },
+  {
+   "file": "message-pop__message-pop-alert__2354.mp3",
+   "motion": "message-pop",
+   "mixkit_id": "2354",
+   "sha256_16": "58ecb2df40864551"
+  },
+  {
+   "file": "highlighter__marker-squeak__2998.mp3",
+   "motion": "highlighter (reel.py class strike)",
+   "mixkit_id": "2998",
+   "sha256_16": "ae15103bc9f247c5"
+  },
+  {
+   "file": "coin-cash__clinking-coins__1993.mp3",
+   "motion": "the word free (reel.py class cash, her pick 2026-11-19: option 1, cut to the word's length)",
+   "mixkit_id": "1993",
+   "sha256_16": "17c875a7bd16c05c"
+  }
+ ],
+ "bring_your_own": [
+  {
+   "file": "count-blips.mp3",
+   "motion": "stars count (reel.py class count, locked 2026-11-19)",
+   "why": "your own sound (not shared: licences). Missing = that motion is silent (one warning)."
+  },
+  {
+   "file": "clock-ticking.mp3",
+   "motion": "clock-run (skill/SFX-PAIRS.md; reel.py does not play it today)",
+   "why": "your own sound (not shared: licences). Missing = that motion is silent (one warning)."
+  },
+  {
+   "file": "glitch.mp3",
+   "motion": "glitch swap (reel.py class glitch): same layout, new picture (the reference forensic 2026-11-19)",
+   "why": "your own sound (not shared: licences). Missing = that motion is silent (one warning)."
+  },
+  {
+   "file": "intro-riser.mp3",
+   "motion": "intro riser on frame 0 of every reel (reel.py class intro, her pick 2026-11-19: riser 3, 5 % lower)",
+   "why": "your own sound (not shared: licences). Missing = that motion is silent (one warning)."
+  }
+ ]
+}

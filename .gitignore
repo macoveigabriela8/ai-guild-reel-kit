@@ -1,0 +1,50 @@
+# ---- secrets (each person has their own .env; copy .env.example)
+.env
+vendor/cutlane/.env
+kie.config.json
+
+# ---- jobs: raw videos, renders, caches. Never shared.
+jobs/*
+!jobs/.gitkeep
+
+# ---- research: other creators' reels, frames, test renders, reference sheets. Never shared.
+research/
+look-*.jpg
+tests/
+
+# ---- third-party sound files and music (licences): setup.sh downloads / points to each person's own
+assets/sfx-approved/
+assets/sfx-pack/
+config/music-approved.json
+
+# ---- your own end sting (optional; REEL_STING)
+assets/brand/*
+!assets/brand/.gitkeep
+
+# ---- media anywhere else (a vendored file that should be shared gets a "!path" line here, on purpose)
+*.mp4
+*.mov
+*.MOV
+*.m4a
+*.wav
+*.mp3
+*.MP3
+*.aac
+*.webm
+*.mkv
+
+# ---- runtime
+vendor/cutlane/projects/
+node_modules/
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
+engine/*.bak*
+engine/reel.py.bak-*
+
+# ---- logos: fetched on first use by engine/logo.py (third-party marks, not shared)
+assets/logos/*
+!assets/logos/MARKS.json
+!assets/logos/simple-icons/
+package-lock.json

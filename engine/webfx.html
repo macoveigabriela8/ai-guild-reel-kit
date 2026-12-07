@@ -1,0 +1,116 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Inter;src:url(../assets/fonts/InterVariable.ttf);font-weight:100 900}
+@font-face{font-family:ISI;src:url(../assets/fonts/InstrumentSerif-Italic.ttf)}
+:root{--v:#631FF8;--ink:#121525}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;font-family:Inter;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;position:relative}
+.cg{position:absolute;left:0;right:0;top:878px;text-align:center}
+.cg>span{display:inline-flex;gap:14px;background:rgba(60,60,70,.85);color:#fff;font:700 64px Inter;padding:8px 26px 14px;border-radius:18px;letter-spacing:-1px}
+.cg .on{background:var(--v);border-radius:10px;padding:0 12px;margin:0 -6px}
+.cg .off{opacity:.45}
+.frame{position:absolute;left:40px;top:120px;width:1000px;height:720px;border-radius:28px;background:#15131C;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.10)}
+.win{position:absolute;overflow:hidden;background:#fff}
+.win img{position:absolute;transform-origin:0 0;max-width:none}
+.ring{position:absolute;border:4px solid var(--v);border-radius:16px;background:rgba(99,31,248,.12)}
+.spot{box-shadow:0 0 0 3000px rgba(18,21,37,.55);background:transparent}
+.num{position:absolute;background:#15131C;color:#fff;border-radius:28px;padding:22px 44px 28px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.num b{display:block;font:800 150px/1 Inter;letter-spacing:-6px}
+.num i{display:block;font:600 40px Inter;color:rgba(255,255,255,.78);font-style:normal;margin-top:8px}
+.card{position:absolute;left:100px;top:1240px;width:880px;height:640px;border-radius:28px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.10)}
+.card:after{content:'';position:absolute;inset:0;border-radius:28px;border:2px solid rgba(99,31,248,.6)}
+</style></head><body><div id="s"></div>
+<script>
+// FX = {grab (grab.mjs json), shot (image url), fx: 'zoom'|'ring'|'spotlight'|'number', layout: 'frame'|'full', words, p (0..1 progress, 1 = end state)}
+// Writes window.FXOUT = {ring:[x,y,w,h], frame:[x,y,w,h], scale, crossings} in stage px for qa_effects.py.
+const FX = window.FX, G = FX.grab, p = FX.p ?? 1;
+const INNER = FX.layout === 'full' ? { x: 0, y: 0, w: 1080, h: 860 } : { x: 54, y: 134, w: 972, h: 692 };
+const M = 24;                                              // ring clear of the window edges (look v2)
+const [bx, by, bw, bh] = G.box, W = G.W, H = G.H;
+const rects = (G.rects && G.rects.length) ? G.rects : [G.box];
+const lineH = rects.map(r => r[3]).sort((a, b) => a - b)[Math.floor(rects.length / 2)];   // one text line of the matched words, image px
+const fit = Math.max(INNER.w / W, INNER.h / H);               // cover: the window never shows an empty edge
+const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+// READABLE FIRST: the ringed line is >= 46 stage px tall on a zoom (>= 32 px with context), i.e. legible on a phone
+const zoom = FX.fx === 'zoom' || FX.layout === 'full';
+const fitMax = (INNER.w - 2 * M - 48) / bw;                 // widest scale at which the whole matched span still fits in one ring
+const readMin = Math.min((zoom ? 46 : 32) / lineH, Math.max(fitMax, 22 / lineH));   // a wide sentence may drop to 22 px lines, never less
+const want = Math.max(readMin, Math.min(0.72 * INNER.w / bw, 0.34 * INNER.h / bh, Math.max((zoom ? 64 : 44) / lineH, (zoom ? 1.5 : 1.2) * fit), 1.6));
+const pads = s => { const l = lineH * s; return [Math.min(24, Math.max(10, 0.45 * l)), Math.min(18, Math.max(8, 0.28 * l))]; };
+// placement search over scale x offset: cost = text lines sliced by the window edges, + zoom lost, + off-centre. Ring must stay M px inside.
+function place(s) {
+  const [PX, PY] = pads(s);
+  const cx = INNER.x + INNER.w / 2 - (bx + bw / 2) * s, cy = INNER.y + INNER.h * 0.46 - (by + bh / 2) * s;
+  let best = null;
+  for (let dx = -420; dx <= 420; dx += 10) for (let dy = -300; dy <= 300; dy += 4) {
+    let ox = cx + dx, oy = cy + dy;
+    ox = Math.min(INNER.x, Math.max(INNER.x + INNER.w - W * s, ox)); oy = Math.min(INNER.y, Math.max(INNER.y + INNER.h - H * s, oy));
+    const r = [bx * s + ox - PX, by * s + oy - PY, bw * s + 2 * PX, bh * s + 2 * PY];
+    if (r[0] < INNER.x + M || r[1] < INNER.y + M || r[0] + r[2] > INNER.x + INNER.w - M || r[1] + r[3] > INNER.y + INNER.h - M) continue;
+    const side = { t: 0, b: 0, l: 0, r: 0 };
+    let wt = 0;
+    for (const [t, b, l, rt, icon] of G.lines || []) {
+      const T = t * s + oy, B = b * s + oy, L = l * s + ox, R = rt * s + ox;
+      if (B < INNER.y || T > INNER.y + INNER.h || R < INNER.x || L > INNER.x + INNER.w) continue;
+      const C = 8;                                             // a line closer than 8 px to an edge counts as touching it
+      const tb = (T < INNER.y + C && B > INNER.y) + (T < INNER.y + INNER.h && B > INNER.y + INNER.h - C), lr = (L < INNER.x + C && R > INNER.x) + (L < INNER.x + INNER.w && R > INNER.x + INNER.w - C);
+      if (T < INNER.y + C && B > INNER.y) side.t++; if (T < INNER.y + INNER.h && B > INNER.y + INNER.h - C) side.b++;   // each side counted on its own:
+      if (L < INNER.x + C && R > INNER.x) side.l++; if (L < INNER.x + INNER.w && R > INNER.x + INNER.w - C) side.r++;   // a corner line fades both
+      wt += icon ? (tb + lr) * 3 : tb * 22 + lr * 6;            // a text line sliced top/bottom is the worst; a cut icon the least
+    }
+    const cross = side.t + side.b + side.l + side.r;
+    const cost = wt + Math.hypot(dx, dy) * 0.01;
+    if (!best || cost < best.cost) best = { ox, oy, r, cross, side, cost };
+  }
+  return best;
+}
+let pl = null;
+const floor = Math.max(fit, Math.min(readMin, want));
+for (let s = Math.max(fit, want), k = 0; k < 16; k++) {     // zoom out step by step (never below readable) until nothing is sliced
+  const c = place(s); if (c) { c.s = s; c.cost += (1 - s / Math.max(fit, want)) * 30; if (!pl || c.cost < pl.cost) pl = c; if (c.cross === 0) break; }
+  if (s <= floor) break; s = Math.max(floor, s * 0.94);
+}
+if (!pl) { const s = fit, c = place(s) || { ox: INNER.x, oy: INNER.y, cross: 99, side: {} }; c.s = s; pl = c; }
+let [PADX, PADY] = pads(pl.s);
+{ const s = pl.s, above = [], below = [];
+  for (const [t, b, l, rt, icon] of G.lines || []) { if (icon || rt < bx || l > bx + bw) continue;
+    if (b <= by + 2) above.push((by - b) * s); else if (t >= by + bh - 2) below.push((t - by - bh) * s); }
+  const gap = Math.min(...above, ...below, 99); if (gap < PADY + 2) PADY = Math.max(5, gap - 2); }
+// animation: from the fit view (centred on the words) to the target, 0-0.35 of the beat; ring 0.35-0.6; number 0.6+
+const a = ease(p / 0.35), S0 = fit, Sx = S0 + (pl.s - S0) * a;
+const ox0 = Math.min(INNER.x, Math.max(INNER.x + INNER.w - W * S0, INNER.x + INNER.w / 2 - (bx + bw / 2) * S0));
+const oy0 = Math.min(INNER.y, Math.max(INNER.y + INNER.h - H * S0, INNER.y + INNER.h / 2 - (by + bh / 2) * S0));
+const OX = ox0 + (pl.ox - ox0) * a, OY = oy0 + (pl.oy - oy0) * a;
+const rA = ease((p - 0.35) / 0.25), nA = ease((p - 0.6) / 0.2);
+const ring = [bx * Sx + OX - PADX, by * Sx + OY - PADY, bw * Sx + 2 * PADX, bh * Sx + 2 * PADY];
+let html = '';
+const winStyle = FX.layout === 'full' ? `left:0;top:0;width:1080px;height:860px` : `left:${INNER.x}px;top:${INNER.y}px;width:${INNER.w}px;height:${INNER.h}px;border-radius:16px`;
+if (FX.layout !== 'full') html += `<div class="frame"></div>`;
+html += `<div class="win" style="${winStyle}"><img src="${FX.shot}" style="left:${OX - INNER.x}px;top:${OY - INNER.y}px;width:${W}px;transform:scale(${Sx})">`;
+// a line the search could not avoid slicing fades into the page colour over 64 px, so no word is chopped hard at the edge
+const FADE = 64, bgc = G.bg || '#fff';
+const fades = { l: 'to right', r: 'to left', t: 'to bottom', b: 'to top' };
+for (const k of ['l', 'r', 't', 'b']) if ((pl.side || {})[k]) {
+  const pos = k === 'l' ? 'left:0;top:0;bottom:0;width:' + FADE + 'px' : k === 'r' ? 'right:0;top:0;bottom:0;width:' + FADE + 'px' : k === 't' ? 'left:0;right:0;top:0;height:' + FADE + 'px' : 'left:0;right:0;bottom:0;height:' + FADE + 'px';
+  html += `<div style="position:absolute;${pos};background:linear-gradient(${fades[k]},${bgc} 22%,transparent)"></div>`;
+}
+if (FX.fx === 'highlight' && rA > 0) for (const [x, y, w, h] of rects)      // lavender highlighter behind each line of her words (multiply keeps the ink)
+  html += `<div style="position:absolute;left:${x * Sx + OX - INNER.x - 8}px;top:${y * Sx + OY - INNER.y - 2}px;width:${(w * Sx + 16) * rA}px;height:${h * Sx + 4}px;background:#D9C6FF;mix-blend-mode:multiply;border-radius:6px"></div>`;
+if (FX.fx === 'spotlight' && rA > 0) { const [x, y, w, h] = ring.map((v, k) => v - (k === 0 ? INNER.x : k === 1 ? INNER.y : 0)), d = `background:rgba(18,21,37,${0.42 * rA});backdrop-filter:blur(${3 * rA}px);position:absolute`;
+  html += `<div style="${d};left:0;top:0;right:0;height:${y}px"></div><div style="${d};left:0;top:${y + h}px;right:0;bottom:0"></div>`
+       + `<div style="${d};left:0;top:${y}px;width:${x}px;height:${h}px"></div><div style="${d};left:${x + w}px;top:${y}px;right:0;height:${h}px"></div>`; }
+if (FX.fx === 'highlight') {} else if (rA > 0) html += `<div class="ring" style="left:${ring[0] - INNER.x}px;top:${ring[1] - INNER.y}px;width:${ring[2]}px;height:${ring[3]}px;opacity:${rA};transform:scale(${1.08 - 0.08 * rA})"></div>`;
+if (FX.fx === 'number' && nA > 0) {
+  const n = (G.number && G.number.page) || G.matched.match(/[\d.,]+[km]?/i)?.[0] || '';
+  const label = FX.label || FX.words.replace(/^.*?[\d.,]+[km]?\s*/i, '').replace(/[.,!?]+$/, '');
+  const cw = 560, chH = 230, below = ring[1] + ring[3] + 26 + chH < INNER.y + INNER.h - M;
+  const cx = Math.min(INNER.x + INNER.w - M - cw, Math.max(INNER.x + M, ring[0] + ring[2] / 2 - cw / 2));
+  const cy = below ? ring[1] + ring[3] + 26 : ring[1] - 26 - chH;
+  html += `<div class="num" style="left:${cx - INNER.x}px;top:${cy - INNER.y}px;width:${cw}px;opacity:${nA};transform:scale(${0.86 + 0.14 * nA})"><b>${n}</b><i>${label}</i></div>`;
+}
+html += `</div>`;
+const ws = FX.words.split(/\s+/), on = Math.min(ws.length - 1, 2);
+html += `<div class="cg"><span>${ws.slice(0, 3).map((w, i) => `<span class="${i == on ? 'on' : i > on ? 'off' : ''}">${w}</span>`).join(' ')}</span></div>`;
+html += `<div class="card"><img src="../web-test/her-card.png" style="width:880px"></div>`;
+document.getElementById('s').innerHTML = html;
+window.FXOUT = { ring: ring.map(Math.round), frame: [INNER.x, INNER.y, INNER.w, INNER.h], scale: +pl.s.toFixed(3), ox: Math.round(pl.ox), oy: Math.round(pl.oy), fit: +fit.toFixed(3), crossings: pl.cross, sides: pl.side, layout: FX.layout || 'frame', fx: FX.fx };
+</script></body></html>
